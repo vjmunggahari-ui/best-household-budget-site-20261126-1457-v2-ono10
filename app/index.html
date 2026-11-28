@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Alder Household — Family Budget, November 2026</title>
+<meta name="description" content="A working household budget for the Alder family: income, spending, bills, savings goals and debts for November 2026, every figure computed from the same ledger.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div>
+      <p class="eyebrow">Family budget · November 2026</p>
+      <h1>The Alder Household</h1>
+      <p class="sub">Mara &amp; Tomas Alder, with June (9) and Milo (6) — figures as of 28 November 2026.</p>
+    </div>
+    <div class="month-card" aria-label="Month verdict">
+      <span class="month-card-label">This month, so far</span>
+      <strong id="verdict" class="month-card-value">—</strong>
+      <span id="verdict-note" class="month-card-note">—</span>
+    </div>
+  </div>
+  <nav class="wrap nav" aria-label="Budget sections">
+    <a href="#/overview" data-route="overview">Overview</a>
+    <a href="#/transactions" data-route="transactions">Transactions</a>
+    <a href="#/budgets" data-route="budgets">Budgets</a>
+    <a href="#/bills" data-route="bills">Bills</a>
+    <a href="#/goals" data-route="goals">Goals</a>
+    <a href="#/debts" data-route="debts">Debts</a>
+    <a href="#/reports" data-route="reports">Reports</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="kpis" aria-label="Month totals">
+    <article class="kpi"><span class="kpi-label">Money in</span><strong id="kpi-income" class="kpi-value">—</strong><span class="kpi-note">Salary, freelance, refund</span></article>
+    <article class="kpi"><span class="kpi-label">Spent</span><strong id="kpi-spent" class="kpi-value">—</strong><span class="kpi-note">Everything except savings moves</span></article>
+    <article class="kpi"><span class="kpi-label">Set aside</span><strong id="kpi-saved" class="kpi-value">—</strong><span class="kpi-note">Into the savings pots</span></article>
+    <article class="kpi kpi-hero"><span class="kpi-label">Left to spend</span><strong id="kpi-left" class="kpi-value">—</strong><span class="kpi-note" id="kpi-left-note">—</span></article>
+  </section>
+
+  <p id="alert" class="alert" role="status" aria-live="polite"></p>
+
+  <section id="view-overview" class="view" aria-label="Overview">
+    <div class="grid">
+      <article class="card span-7">
+        <h2>Where the money went</h2>
+        <p class="card-note">Share of November spending, by category. Savings moves are not spending.</p>
+        <div class="donut-row">
+          <div id="donut" role="img" aria-label="Donut chart of spending by category"></div>
+          <ul id="donut-legend" class="legend"></ul>
+        </div>
+      </article>
+      <article class="card span-5">
+        <h2>Needs attention</h2>
+        <ul id="attention" class="attention"></ul>
+        <p class="card-note">One problem at a time, with its fix beside it.</p>
+      </article>
+      <article class="card span-7">
+        <h2>Budget vs actual</h2>
+        <div id="budget-bars"></div>
+        <p class="card-note"><a href="#/budgets">Open the full budget page</a> for every category.</p>
+      </article>
+      <article class="card span-5">
+        <h2>Bills due next</h2>
+        <ul id="bills-next" class="bills-mini"></ul>
+        <p class="card-note"><a href="#/bills">See all 8 bills</a> for November.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="view-transactions" class="view" hidden aria-label="Transactions">
+    <div class="card">
+      <h2>Transactions <span id="tx-count" class="count"></span></h2>
+      <p class="card-note">Every row is a real entry in the November ledger. Add one, edit it, or delete it — the totals above update at once. Changes are kept in this browser.</p>
+      <form id="tx-form" class="tx-form">
+        <label>Date <input type="date" id="tx-date" value="2026-11-28" required></label>
+        <label>Description <input type="text" id="tx-desc" placeholder="e.g. Weekly market" required></label>
+        <label>Category
+          <select id="tx-cat">
+            <option value="food">Food</option>
+            <option value="housing">Housing</option>
+            <option value="transport">Transport</option>
+            <option value="utilities">Utilities</option>
+            <option value="fun">Fun</option>
+            <option value="health">Health</option>
+            <option value="kids">Kids</option>
+            <option value="savings">Savings (set aside)</option>
+            <option value="income">Income</option>
+          </select>
+        </label>
+        <label>Amount ($) <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required></label>
+        <label class="kind">Direction
+          <select id="tx-dir"><option value="out">Money out</option><option value="in">Money in</option></select>
+        </label>
+        <button type="submit" class="btn">Add transaction</button>
+      </form>
+      <div class="tx-tools">
+        <label>Show
+          <select id="tx-filter">
+            <option value="all">All categories</option>
+            <option value="income">Income</option>
+            <option value="housing">Housing</option>
+            <option value="food">Food</option>
+            <option value="transport">Transport</option>
+            <option value="utilities">Utilities</option>
+            <option value="fun">Fun</option>
+            <option value="health">Health</option>
+            <option value="kids">Kids</option>
+            <option value="savings">Savings</option>
+          </select>
+        </label>
+        <label>Sort
+          <select id="tx-sort">
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="amount-desc">Largest first</option>
+          </select>
+        </label>
+        <button id="export-csv" class="btn btn-ghost" type="button">Export CSV</button>
+        <button id="export-json" class="btn btn-ghost" type="button">Export JSON</button>
+        <button id="reset-tx" class="btn btn-ghost" type="button">Reset to the November ledger</button>
+      </div>
+      <div class="table-wrap">
+        <table id="tx-table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col" class="num">Amount</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-budgets" class="view" hidden aria-label="Budgets">
+    <div class="card">
+      <h2>Budgets — November <span id="budget-total" class="count"></span></h2>
+      <p class="card-note">Each bar is the category's spending against the budget the household set at the start of the month. Over budget shows in terracotta, with what to do about it.</p>
+      <div id="budget-full"></div>
+    </div>
+  </section>
+
+  <section id="view-bills" class="view" hidden aria-label="Bills">
+    <div class="card">
+      <h2>Bills — November <span id="bills-total" class="count"></span></h2>
+      <p class="card-note">Bills are the scheduled side of payments that also appear as transactions, so each one is counted once, in spending. Mark one paid and the list updates.</p>
+      <ul id="bills-list" class="bills"></ul>
+    </div>
+  </section>
+
+  <section id="view-goals" class="view" hidden aria-label="Savings goals">
+    <div class="card">
+      <h2>Savings goals <span id="goals-total" class="count"></span></h2>
+      <p class="card-note">Progress is saved ÷ target. Add to a goal and watch the bar move.</p>
+      <div id="goals-list" class="goals"></div>
+    </div>
+  </section>
+
+  <section id="view-debts" class="view" hidden aria-label="Debts">
+    <div class="card">
+      <h2>Debts <span id="debts-total" class="count"></span></h2>
+      <p class="card-note">Payoff time assumes the monthly payment stays the same and no new borrowing. The credit card goes first: it costs the most per dollar.</p>
+      <div id="debts-list" class="debts"></div>
+    </div>
+  </section>
+
+  <section id="view-reports" class="view" hidden aria-label="Reports">
+    <div class="grid">
+      <article class="card span-7">
+        <h2>Six months: money in vs money out</h2>
+        <div id="history-chart" role="img" aria-label="Bar chart of income and spending, June to November"></div>
+        <p class="card-note">November is live — it is computed from the ledger above, not typed in.</p>
+      </article>
+      <article class="card span-5">
+        <h2>Month to month</h2>
+        <table id="history-table" class="mini-table">
+          <thead><tr><th scope="col">Month</th><th scope="col" class="num">In</th><th scope="col" class="num">Out</th><th scope="col" class="num">Kept</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="card-note">“Kept” is income minus spending, before savings moves.</p>
+      </article>
+      <article class="card span-12">
+        <h2>November in numbers</h2>
+        <div id="report-facts" class="facts"></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>The Alder Household budget — built for November 2026. All figures are computed in this page from the ledger in <code>data.js</code>; edit the ledger and every total follows. No network requests, no tracking.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
